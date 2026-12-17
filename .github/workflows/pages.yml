@@ -15,12 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode images
+      - name: Prepare site
         run: |
           mkdir -p _site
           cp index.html .nojekyll _site/
-          base64 -d avatar.jpg.b64 > _site/avatar.jpg
-          base64 -d og.jpg.b64 > _site/og.jpg
+          for f in avatar nl_logo max_icon; do
+            if [ -f "$f.png" ]; then cp "$f.png" _site/; else base64 -d "$f.png.b64" > "_site/$f.png"; fi
+          done
+          if [ -f og.jpg ]; then cp og.jpg _site/; elif [ -f og.jpg.b64 ]; then base64 -d og.jpg.b64 > _site/og.jpg; fi
           ls -la _site
       - uses: actions/configure-pages@v5
         with:
